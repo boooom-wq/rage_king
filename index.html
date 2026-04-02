@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAGE-KING</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --red: #cc2200;
+    --dark: #0d0d0d;
+    --card: #1a1a1a;
+    --card2: #222222;
+    --border: rgba(255,255,255,0.08);
+    --text: #e8e8e8;
+    --muted: rgba(232,232,232,0.45);
+  }
+  body { background: var(--dark); color: var(--text); font-family: 'Nunito', sans-serif; min-height: 100vh; overflow-x: hidden; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 20px 60px; }
+
+  nav { display: flex; align-items: center; justify-content: space-between; padding: 20px 0 12px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
+  .nav-logo { font-family: 'Bangers', cursive; font-size: 26px; letter-spacing: 3px; color: #fff; }
+  .nav-logo span { color: var(--red); }
+  .nav-links { display: flex; gap: 22px; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; transition: color 0.2s; }
+  .nav-links a:hover { color: #fff; }
+
+  .hero { text-align: center; padding: 64px 0 44px; }
+  .hero-tag { display: inline-block; background: rgba(204,34,0,0.12); border: 1px solid rgba(204,34,0,0.35); color: var(--red); font-size: 11px; font-weight: 900; letter-spacing: 3px; text-transform: uppercase; padding: 4px 16px; border-radius: 20px; margin-bottom: 20px; }
+  .hero h1 { font-family: 'Bangers', cursive; font-size: clamp(60px, 13vw, 108px); letter-spacing: 5px; line-height: 1; color: #fff; margin-bottom: 12px; }
+  .hero h1 span { color: var(--red); }
+  .hero-sub { font-size: 15px; color: var(--muted); max-width: 420px; margin: 0 auto 32px; line-height: 1.7; }
+  .hero-btn { background: var(--red); color: #fff; font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 14px; letter-spacing: 1.5px; text-transform: uppercase; padding: 13px 34px; border-radius: 6px; border: none; cursor: pointer; text-decoration: none; display: inline-block; transition: transform 0.15s, opacity 0.15s; }
+  .hero-btn:hover { opacity: 0.85; transform: translateY(-2px); }
+
+  .stats { display: flex; justify-content: center; gap: 0; padding: 28px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin-bottom: 52px; flex-wrap: wrap; }
+  .stat { text-align: center; padding: 0 36px; }
+  .stat + .stat { border-left: 1px solid var(--border); }
+  .stat-num { font-family: 'Bangers', cursive; font-size: 38px; letter-spacing: 2px; color: #fff; }
+  .stat-label { font-size: 11px; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 2px; }
+
+  .section-title { font-family: 'Bangers', cursive; font-size: 32px; letter-spacing: 2px; color: #fff; margin-bottom: 6px; }
+  .section-sub { font-size: 13px; color: var(--muted); margin-bottom: 24px; letter-spacing: 0.5px; }
+
+  .shorts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; margin-bottom: 52px; }
+  .short-card { background: var(--card); border-radius: 10px; overflow: hidden; border: 1px solid var(--border); transition: transform 0.2s, border-color 0.2s; cursor: pointer; text-decoration: none; display: block; }
+  .short-card:hover { transform: translateY(-4px); border-color: rgba(204,34,0,0.4); }
+  .short-thumb { width: 100%; aspect-ratio: 9/16; background: #1c1c1c; position: relative; overflow: hidden; }
+  .short-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .short-thumb-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: #161616; }
+  .play-icon { width: 36px; height: 36px; background: rgba(204,34,0,0.85); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+  .play-icon svg { width: 16px; height: 16px; fill: white; margin-left: 2px; }
+  .shorts-badge { position: absolute; top: 7px; left: 7px; background: var(--red); color: #fff; font-size: 9px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; }
+  .short-info { padding: 9px 10px 11px; }
+  .short-title { font-size: 12px; font-weight: 700; line-height: 1.4; color: var(--text); margin-bottom: 4px; }
+  .short-meta { font-size: 11px; color: var(--muted); }
+  .loading-msg { color: var(--muted); font-size: 14px; padding: 20px 0; grid-column: 1/-1; }
+  .error-msg { color: #cc6655; font-size: 13px; padding: 10px 0; grid-column: 1/-1; }
+
+  /* ABOUT ME */
+  .about-wrap { margin-bottom: 50px; }
+  .about-top { background: var(--card); border-radius: 14px 14px 0 0; border: 1px solid var(--border); border-bottom: none; padding: 32px 32px 28px; display: flex; gap: 28px; align-items: center; flex-wrap: wrap; }
+  .about-avatar { width: 88px; height: 88px; min-width: 88px; border-radius: 50%; overflow: hidden; background: #2a2a2a; display: flex; align-items: center; justify-content: center; font-family: 'Bangers', cursive; font-size: 34px; color: #fff; border: 2px solid rgba(204,34,0,0.4); }
+  .about-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .about-header h2 { font-family: 'Bangers', cursive; font-size: 30px; letter-spacing: 2px; color: #fff; margin-bottom: 4px; }
+  .about-header p { font-size: 13px; color: var(--muted); }
+  .about-badge { display: inline-block; background: rgba(204,34,0,0.15); border: 1px solid rgba(204,34,0,0.3); color: var(--red); font-size: 10px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; padding: 3px 10px; border-radius: 20px; margin-top: 8px; }
+
+  .about-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; }
+  .about-card { background: var(--card2); border: 1px solid var(--border); border-top: none; padding: 22px 22px 24px; }
+  .about-card:first-child { border-radius: 0 0 0 14px; }
+  .about-card:last-child { border-radius: 0 0 14px 0; border-left: none; }
+  .about-card:not(:first-child):not(:last-child) { border-left: none; }
+  .about-card-icon { font-size: 20px; margin-bottom: 10px; }
+  .about-card-title { font-size: 11px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; color: var(--red); margin-bottom: 7px; }
+  .about-card-text { font-size: 13px; color: var(--muted); line-height: 1.65; }
+  .about-card-text strong { color: var(--text); font-weight: 700; }
+
+  @media (max-width: 560px) {
+    .about-cards { grid-template-columns: 1fr; }
+    .about-card { border-left: 1px solid var(--border) !important; border-top: none; }
+    .about-card:first-child { border-radius: 0; }
+    .about-card:last-child { border-radius: 0 0 14px 14px; }
+    .stat { padding: 12px 20px; }
+  }
+
+  .yt-btn { display: inline-flex; align-items: center; gap: 10px; background: var(--red); color: #fff; padding: 12px 26px; border-radius: 6px; font-weight: 900; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; text-decoration: none; margin-bottom: 50px; transition: opacity 0.15s; }
+  .yt-btn:hover { opacity: 0.85; }
+  .yt-btn svg { width: 18px; height: 18px; fill: white; }
+
+  footer { text-align: center; padding-top: 28px; border-top: 1px solid var(--border); color: rgba(232,232,232,0.2); font-size: 12px; letter-spacing: 1px; }
+  footer span { color: var(--red); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav>
+    <div class="nav-logo">RAGE<span>-KING</span></div>
+    <div class="nav-links">
+      <a href="#">Home</a>
+      <a href="#shorts">Shorts</a>
+      <a href="#about">About</a>
+    </div>
+  </nav>
+
+  <div class="hero">
+    <div class="hero-tag">YouTube Shorts Creator</div>
+    <h1>RAGE<span>-KING</span></h1>
+    <p class="hero-sub">Poppy Playtime Shorts & Edits — Subscribe and never miss a video.</p>
+    <a href="https://www.youtube.com/@Rage-King-d9k" target="_blank" class="hero-btn">Subscribe on YouTube</a>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-num" id="sub-count">...</div>
+      <div class="stat-label">Subscribers</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="video-count">...</div>
+      <div class="stat-label">Shorts</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="view-count">...</div>
+      <div class="stat-label">Total Views</div>
+    </div>
+  </div>
+
+  <div id="shorts">
+    <div class="section-title">Latest Shorts</div>
+    <div class="section-sub">Poppy Playtime edits & gameplay clips</div>
+    <div class="shorts-grid" id="shorts-grid">
+      <div class="loading-msg">Loading shorts...</div>
+    </div>
+  </div>
+
+  <div id="about">
+    <div class="section-title">About Me</div>
+    <div class="section-sub" style="margin-bottom:20px;">The person behind Rage-King</div>
+    <div class="about-wrap">
+      <div class="about-top">
+        <div class="about-avatar" id="channel-avatar">RK</div>
+        <div class="about-header">
+          <h2>Rage-King</h2>
+          <p>YouTube Shorts Creator · Poppy Playtime</p>
+          <div class="about-badge">Active since Jan 2026</div>
+        </div>
+      </div>
+      <div class="about-cards">
+        <div class="about-card">
+          <div class="about-card-icon">📅</div>
+          <div class="about-card-title">On YouTube Since</div>
+          <div class="about-card-text">Started on <strong>January 25, 2026</strong> — been creating Blox Fruits Shorts right from day one.</div>
+        </div>
+        <div class="about-card">
+          <div class="about-card-icon">🎮</div>
+          <div class="about-card-title">Why I Like Poppy Playtime</div>
+          <div class="about-card-text">The <strong>story is insane</strong> and the design of the monsters and world is just super cool — nothing else like it.</div>
+        </div>
+        <div class="about-card">
+          <div class="about-card-icon">🎬</div>
+          <div class="about-card-title">What to Expect</div>
+          <div class="about-card-text"><strong>Shorts & edits</strong> every week — fast, hype clips straight from Poppy Playtime. Subscribe and don't miss a drop.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <a href="https://www.youtube.com/@Rage-King-d9k" target="_blank" class="yt-btn">
+    <svg viewBox="0 0 24 24"><path d="M23.5 6.2s-.2-1.6-1-2.3c-.9-1-1.9-1-2.4-1C17 2.8 12 2.8 12 2.8s-5 0-8.1.1c-.5.1-1.5.1-2.4 1-.7.7-1 2.3-1 2.3S.3 8 .3 9.8v1.7c0 1.8.2 3.6.2 3.6s.2 1.6 1 2.3c.9 1 2.1.9 2.6 1C5.9 18.6 12 18.6 12 18.6s5 0 8.1-.1c.5-.1 1.5-.1 2.4-1 .7-.7 1-2.3 1-2.3s.2-1.8.2-3.6V9.8c0-1.8-.2-3.6-.2-3.6zM9.7 14.1V8.4l6.5 2.9-6.5 2.8z"/></svg>
+    Watch on YouTube
+  </a>
+
+  <footer>&copy; 2026 <span>RAGE-KING</span> — All rights reserved</footer>
+</div>
+
+<script>
+// ============================================================
+// RAGE-KING WEBSITE — YouTube Data Loader
+// Channel: @Rage-King-d9k | ID: UCA1wehHnPFf-8iHgn8C7Ahg
+// ============================================================
+
+function formatCount(n) {
+  n = parseInt(n);
+  if (isNaN(n)) return '—';
+  if (n >= 1000000) return (n/1000000).toFixed(1).replace('.0','') + 'M';
+  if (n >= 1000) return (n/1000).toFixed(1).replace('.0','') + 'K';
+  return n.toString();
+}
+
+function timeAgo(d) {
+  const s = (Date.now() - new Date(d)) / 1000;
+  if (s < 3600) return Math.floor(s/60) + 'm ago';
+  if (s < 86400) return Math.floor(s/3600) + 'h ago';
+  if (s < 2592000) return Math.floor(s/86400) + 'd ago';
+  if (s < 31536000) return Math.floor(s/2592000) + 'mo ago';
+  return Math.floor(s/31536000) + 'y ago';
+}
+
+async function loadData() {
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1000,
+      system: 'Return ONLY valid JSON, no markdown fences, no explanation, nothing else.',
+      messages: [{
+        role: 'user',
+        content: `Search for the YouTube channel @Rage-King-d9k (channel ID: UCA1wehHnPFf-8iHgn8C7Ahg). This channel makes Poppy Playtime Shorts and edits.
+Return ONLY this JSON (no markdown):
+{
+  "subscriberCount": "number",
+  "videoCount": "number",
+  "viewCount": "number",
+  "thumbnail": "profile image url or empty string",
+  "videos": [
+    { "id": "videoId", "title": "title", "thumbnail": "https://i.ytimg.com/vi/VIDEOID/hqdefault.jpg", "publishedAt": "ISO8601 date", "viewCount": "number" }
+  ]
+}
+Include up to 6 most recent videos/shorts. Use real data you find.`
+      }],
+      tools: [{ type: 'web_search_20250305', name: 'web_search' }]
+    })
+  });
+  const data = await res.json();
+  const tb = data.content.find(b => b.type === 'text');
+  if (!tb) throw new Error('no text');
+  return JSON.parse(tb.text.replace(/```json|```/g,'').trim());
+}
+
+async function init() {
+  try {
+    const info = await loadData();
+    document.getElementById('sub-count').textContent = formatCount(info.subscriberCount);
+    document.getElementById('video-count').textContent = formatCount(info.videoCount);
+    document.getElementById('view-count').textContent = formatCount(info.viewCount);
+
+    if (info.thumbnail) {
+      document.getElementById('channel-avatar').innerHTML = `<img src="${info.thumbnail}" alt="Rage-King">`;
+    }
+
+    const grid = document.getElementById('shorts-grid');
+    if (info.videos && info.videos.length > 0) {
+      grid.innerHTML = '';
+      info.videos.forEach(v => {
+        const thumbUrl = v.thumbnail || `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`;
+        const card = document.createElement('a');
+        card.className = 'short-card';
+        card.href = `https://www.youtube.com/shorts/${v.id}`;
+        card.target = '_blank';
+        card.innerHTML = `
+          <div class="short-thumb">
+            <img src="${thumbUrl}" alt="${v.title}" loading="lazy"
+              onerror="this.parentElement.innerHTML='<div class=short-thumb-placeholder><div class=play-icon><svg viewBox=\\'0 0 24 24\\'><polygon points=\\'5,3 19,12 5,21\\'/></svg></div></div>'">
+            <div class="shorts-badge">Short</div>
+          </div>
+          <div class="short-info">
+            <div class="short-title">${v.title}</div>
+            <div class="short-meta">${v.viewCount ? formatCount(v.viewCount)+' views · ' : ''}${timeAgo(v.publishedAt)}</div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    } else {
+      grid.innerHTML = `<div class="error-msg">Could not load shorts. <a href="https://www.youtube.com/@Rage-King-d9k" target="_blank" style="color:#cc2200">Watch on YouTube →</a></div>`;
+    }
+  } catch(e) {
+    document.getElementById('sub-count').textContent = '—';
+    document.getElementById('video-count').textContent = '—';
+    document.getElementById('view-count').textContent = '—';
+    document.getElementById('shorts-grid').innerHTML = `<div class="error-msg">Could not load data. <a href="https://www.youtube.com/@Rage-King-d9k" target="_blank" style="color:#cc2200">Watch on YouTube →</a></div>`;
+  }
+}
+
+init();
+</script>
+</body>
+</html>
